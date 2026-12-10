@@ -1,0 +1,2 @@
+# The gate: the unit tests, then the browser suite. The suite opens as many browsers as HEAVY_BROWSER says.
+heavy browser:2 -- npm test
