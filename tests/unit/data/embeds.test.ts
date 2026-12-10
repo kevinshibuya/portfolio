@@ -6,10 +6,6 @@ describe('splitLine', () => {
     expect(splitLine('01/12/2023;Esporte;QUIZ;;')).toEqual(['01/12/2023', 'Esporte', 'QUIZ', '', ''])
   })
 
-  it('unwraps a quoted field', () => {
-    expect(splitLine('a;"Comprar ou assinar um carro?";b')).toEqual(['a', 'Comprar ou assinar um carro?', 'b'])
-  })
-
   it('reads a doubled quote inside a quoted field as one literal quote', () => {
     expect(splitLine('a;"Quem matou sobre ""Vale Tudo""";b')).toEqual(['a', 'Quem matou sobre "Vale Tudo"', 'b'])
   })
