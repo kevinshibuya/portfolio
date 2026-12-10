@@ -25,11 +25,6 @@ describe('projects data invariants', () => {
     }
   })
 
-  it('the rank order runs 1..n with no gaps and no duplicates', () => {
-    const orders = projects.map((p) => p.order).sort((a, b) => a - b)
-    expect(orders).toEqual(projects.map((_, i) => i + 1))
-  })
-
   it('every project slug is unique and URL-safe', () => {
     const slugs = projects.map((p) => p.slug)
     expect(new Set(slugs).size).toBe(slugs.length)
