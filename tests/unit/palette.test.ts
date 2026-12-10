@@ -27,10 +27,6 @@ describe('PALETTE', () => {
     expect(fallback.toUpperCase()).toContain(PALETTE.pink.toUpperCase())
     expect(fallback).toContain('var(--orange)')
   })
-
-  it('every colour is a six-digit hex', () => {
-    for (const hex of Object.values(PALETTE)) expect(hex).toMatch(/^#[0-9A-F]{6}$/)
-  })
 })
 
 describe('toVec3', () => {

@@ -35,21 +35,6 @@ export const interactives: ArchiveEntry[] = embeds
   })
   .sort((a, b) => b.sortDate - a.sortDate)
 
-export interface YearBlock {
-  year: number
-  items: ArchiveEntry[]
-}
-
-export function yearBlocks(items: readonly ArchiveEntry[]): YearBlock[] {
-  const byYear = new Map<number, ArchiveEntry[]>()
-  for (const item of items) {
-    const block = byYear.get(item.year)
-    if (block) block.push(item)
-    else byYear.set(item.year, [item])
-  }
-  return [...byYear.entries()].sort(([a], [b]) => b - a).map(([year, pieces]) => ({ year, items: pieces }))
-}
-
 /** Interactive types present in the archive, most frequent first, with their counts. */
 export const typeCounts: { type: EmbedType; count: number }[] = (() => {
   const counts = new Map<EmbedType, number>()
@@ -62,6 +47,4 @@ export const ARCHIVE_TOTALS = {
   caseStudies: projects.length,
   interactives: interactives.length,
   pieces: projects.length + interactives.length,
-  firstYear: Math.min(...projects.map((p) => p.year), ...interactives.map((i) => i.year)),
-  lastYear: Math.max(...projects.map((p) => p.year), ...interactives.map((i) => i.year)),
 } as const

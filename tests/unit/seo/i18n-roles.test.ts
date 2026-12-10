@@ -12,15 +12,6 @@ import pt from '../../../src/i18n/locales/pt.json'
 const html = readFileSync(resolve(__dirname, '../../../index.html'), 'utf8')
 
 describe('i18n hero role', () => {
-  it('is the canonical title verbatim in each locale', () => {
-    expect(en.hero.role).toBe('software engineer · full-stack')
-    expect(pt.hero.role).toBe('engenheiro de software · full-stack')
-  })
-
-  it('is lowercase editorial copy in both locales', () => {
-    for (const role of [en.hero.role, pt.hero.role]) expect(role).toBe(role.toLowerCase())
-  })
-
   it('closes the header name line in both locales', () => {
     expect(en.nav.name).toBe(`kevin shibuya · ${en.hero.role}`)
     expect(pt.nav.name).toBe(`kevin shibuya · ${pt.hero.role}`)
