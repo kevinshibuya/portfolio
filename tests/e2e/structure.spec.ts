@@ -87,8 +87,10 @@ test('each page names itself as its canonical address', async ({ page }) => {
 test('on a phone with reduced motion the recording is shown once at the top of a project page', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
   const page = await context.newPage()
+  const errors = collectErrors(page)
   await open(page, '/projects/enquetes-gzh')
   await expect(page.locator('.p-slot')).toBeHidden()
   await expect(page.locator('.p-lead-media .shot')).toBeVisible()
+  expect(errors).toEqual([])
   await context.close()
 })

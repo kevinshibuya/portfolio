@@ -1,52 +1,73 @@
-import { defineConfig, devices, type Project } from '@playwright/test'
+import { defineConfig, devices } from '@playwright/test'
 
-// Suites and mobile scope, ADR 0013. `E2E_SUITE=quick` is the PR fix loop:
-// desktop only, QUICK_SPECS only. Unset (or `full`) runs everything, so a bare
-// `npx playwright test` stays the safe default. Mobile runs only the specs whose
-// behaviour changes with the viewport; a new viewport-dependent surface joins
-// MOBILE_SPECS in the PR that adds it.
-const QUICK_SPECS = ['smoke', 'project-page', 'structure', 'no-webgl', 'reduced-motion', 'navigation']
-// project-page and structure set their own viewport per test, so they stay desktop-only.
-const MOBILE_SPECS = ['smoke', 'no-webgl', 'reduced-motion', 'navigation']
-// perf-budget's DPR test only exercises the 1.5 cap on Pixel 5's capped path,
-// so the harness adds it to mobile; the default suite checks the rule at DPR 1.
-const mobileSpecs = process.env.PERF_HARNESS === '1' ? [...MOBILE_SPECS, 'perf-budget'] : MOBILE_SPECS
+// The browser suite. Run it with `npm run test:e2e` (scripts/e2e.sh): the script
+// builds once, starts the one server, and runs the perf group before the rest.
 
-const specs = (names: string[]): RegExp => new RegExp(`/(${names.join('|')})\\.spec\\.ts$`)
+// The port, so two sessions on one machine can run the suite at once.
+const PORT = Number(process.env.E2E_PORT ?? 4173)
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error(`E2E_PORT must be a port number, got '${process.env.E2E_PORT}'`)
+}
+const URL = `http://localhost:${PORT}`
 
-const suite = process.env.E2E_SUITE ?? 'full'
-if (suite !== 'quick' && suite !== 'full') {
-  throw new Error(`E2E_SUITE must be 'quick' or 'full' (or unset for full), got '${suite}'`)
+// Browsers at once: as many as HEAVY_BROWSER says, the slots `heavy` granted
+// this run, and one when it is unset. Each worker opens one browser, so the
+// suite never opens more browsers than the machine's cap lets it hold.
+const WORKERS = Number(process.env.HEAVY_BROWSER ?? 1)
+if (!Number.isInteger(WORKERS) || WORKERS < 1) {
+  throw new Error(`HEAVY_BROWSER must be a whole number of 1 or more, got '${process.env.HEAVY_BROWSER}'`)
 }
 
-const desktop: Project = { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } }
+const PERF = /\/perf-budget\.spec\.ts$/
 
 export default defineConfig({
   testDir: './tests/e2e',
-  // workers:1. The perf specs (perf-budget, perf-hooks) count frames and GL
-  // calls on the paint canvas and read wall-clock work; concurrent WebGL pages
-  // on one software GPU add contention those counts were never characterised
-  // under. The rest of the suite is fast enough serial, so the default stays 1.
   fullyParallel: true,
-  workers: 1,
+  workers: WORKERS,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   webServer: {
-    // `npm run preview` is itself `npm run build && wrangler dev` — a leading
-    // `npm run build &&` here made every spawned e2e run build TWICE. Dropped;
-    // this still builds exactly once before serving.
-    command: 'npm run preview -- --port 4173',
-    url: 'http://localhost:4173',
+    // scripts/e2e.sh starts this server itself and Playwright reuses it. The
+    // command is for a bare `npx playwright test`; `npm run preview` builds
+    // once, then serves.
+    command: `npm run preview -- --port ${PORT}`,
+    url: URL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
   },
   use: {
-    baseURL: 'http://localhost:4173',
+    baseURL: URL,
     trace: 'retain-on-failure',
   },
-  projects: suite === 'quick' ? [{ ...desktop, testMatch: specs(QUICK_SPECS) }] : [
-    desktop,
-    { name: 'mobile-chromium', testMatch: specs(mobileSpecs), use: { ...devices['Pixel 5'] } },
+  projects: [
+    {
+      // The perf tests count draw calls and frames on the paint's WebGL canvas,
+      // and concurrent WebGL pages on one software GPU starve those counts. So
+      // the group runs on one worker, and scripts/e2e.sh runs it in a
+      // Playwright run of its own, before the rest, with nothing beside it.
+      // Its capped-DPR test alone sets a device scale factor of 2, where the
+      // 1.5 cap applies (perf-budget.spec.ts); the others keep Desktop Chrome's 1.
+      name: 'perf',
+      testMatch: PERF,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // `@phone` tests run on the phone project only (smoke.spec.ts).
+      name: 'desktop-chromium',
+      testIgnore: PERF,
+      grepInvert: /@phone/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      // The phone runs the smoke and navigation specs only: the routes and the
+      // way between them are what a narrow screen and touch can break. The
+      // specs that care about width (project-page, structure) set their own
+      // viewports on the desktop project.
+      name: 'mobile-chromium',
+      testMatch: /\/(smoke|navigation)\.spec\.ts$/,
+      use: { ...devices['Pixel 5'] },
+    },
   ],
 })

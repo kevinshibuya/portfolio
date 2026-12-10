@@ -47,21 +47,19 @@ test.describe('wide, at 1440', () => {
   }
 })
 
-test.describe('narrow, at 390', () => {
-  for (const slug of ['radar-legislativo', 'fotos-do-ano-2025']) {
-    test(`${slug}: facts and groups, no credits column`, async ({ page }) => {
-      const errors = collectErrors(page)
-      await at(page, 390, slug)
+// One project is enough: the narrow form is one template, and the groups come from its gallery.
+test('narrow, at 390: radar-legislativo shows facts and groups, no credits column', async ({ page }) => {
+  const slug = 'radar-legislativo'
+  const errors = collectErrors(page)
+  await at(page, 390, slug)
 
-      await expect(page.locator('.p-facts')).toBeVisible()
-      const { galleryOf } = await loadSrc<Media>('data/media.ts')
-      await expect(page.locator('.p-group')).toHaveCount(galleryOf(slug).groups.length)
-      await expect(page.locator('.p-credits')).toHaveCount(0)
-      await expect(page.locator('.p-live')).toHaveCount(0)
-      await expect(page.locator('.p-column')).toHaveCount(0)
-      expect(errors).toEqual([])
-    })
-  }
+  await expect(page.locator('.p-facts')).toBeVisible()
+  const { galleryOf } = await loadSrc<Media>('data/media.ts')
+  await expect(page.locator('.p-group')).toHaveCount(galleryOf(slug).groups.length)
+  await expect(page.locator('.p-credits')).toHaveCount(0)
+  await expect(page.locator('.p-live')).toHaveCount(0)
+  await expect(page.locator('.p-column')).toHaveCount(0)
+  expect(errors).toEqual([])
 })
 
 test('resizing across 861 px switches the form without an error', async ({ page }) => {

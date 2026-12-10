@@ -58,11 +58,9 @@ const CAP_NAME = 0.22
 const HANDOFF_MS = 300
 
 // ---------------------------------------------------------------------------
-// Determinism hooks for measurement, opt-in through URL params and dormant
-// otherwise:
-//   ?perf-seed=<float>    takes the place of the per-load Math.random() seed
-//   ?perf-freeze=<sec>    no loop; exactly one frame at that sim time
+// The measurement hook, opt-in through a URL param and dormant otherwise:
 //   ?perf-counters        exposes window.__PERF_GL__[<data-canvas>] GL counters
+// The perf tests read it (tests/e2e/perf-budget.spec.ts).
 // ---------------------------------------------------------------------------
 interface PerfCounters {
   drawCalls: number
@@ -78,29 +76,10 @@ declare global {
   }
 }
 
-const readPerfFloat = (params: URLSearchParams, key: string): number | null => {
-  const raw = params.get(key)
-  if (raw === null) return null
-  const value = Number.parseFloat(raw)
-  if (!Number.isFinite(value)) {
-    console.warn(`[perf] ignoring malformed ?${key}=${raw} — expected a number; hook stays off`)
-    return null
-  }
-  return value
-}
-
-const PERF = ((): { seed: number | null; freeze: number | null; counters: boolean } => {
-  if (typeof window === 'undefined') return { seed: null, freeze: null, counters: false }
-  const params = new URLSearchParams(window.location.search)
-  return {
-    seed: readPerfFloat(params, 'perf-seed'),
-    freeze: readPerfFloat(params, 'perf-freeze'),
-    counters: params.has('perf-counters'),
-  }
-})()
+const PERF_COUNTERS = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('perf-counters')
 
 /** One seed for the whole visit, so every surface shows the same paint. */
-const SEED = PERF.seed ?? Math.random()
+const SEED = Math.random()
 
 const vertexShader = `
   attribute vec2 position;
@@ -424,7 +403,7 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
     return null
   }
 
-  const perf: PerfCounters | null = PERF.counters
+  const perf: PerfCounters | null = PERF_COUNTERS
     ? { drawCalls: 0, uniformUploads: 0, frames: 0, resizes: 0, rafLoopStarts: 0 }
     : null
   if (perf) {
@@ -487,10 +466,6 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
   let rafId: number | null = null
   let inView = false
   let painted = false
-  // ?perf-freeze: this canvas draws exactly one frame, ever, through the live
-  // frame path, and it wins over reduced motion.
-  const frozenAt = PERF.freeze
-  let frozenDrawn = false
   const staticTime = SEED * 10
   let simTime = 0
   let boost = 0
@@ -573,7 +548,6 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
 
   const resize = (): void => {
     if (!ready) return
-    if (frozenAt !== null && frozenDrawn) return // keep the one frozen frame intact
     const dpr = Math.min(window.devicePixelRatio || 1, DPR_CAP)
     const width = kind === 'source' ? canvas.width : Math.max(1, Math.round(canvas.clientWidth * dpr))
     const height = kind === 'source' ? canvas.height : Math.max(1, Math.round(canvas.clientHeight * dpr))
@@ -588,7 +562,7 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
     if (kind === 'hero') measureHero()
     // Setting canvas.width/height clears the drawing buffer. With no loop
     // running, an in-view resize must redraw its one static frame here.
-    if (frozenAt !== null || rafId !== null) return
+    if (rafId !== null) return
     if (holder === painter && granted) {
       drawFrame(staticTime)
     } else if (changed && painted) {
@@ -619,14 +593,6 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
     canvas,
     start: () => {
       if (!ready || disposed) return
-      if (frozenAt !== null) {
-        if (!frozenDrawn) {
-          drawFrame(frozenAt)
-          frozenDrawn = true
-          canvas.dataset.perfFrozen = 'true'
-        }
-        return
-      }
       if (reducedMotion) {
         drawFrame(staticTime)
         return
@@ -648,9 +614,6 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
     },
     redraw: () => {
       if (!ready || disposed || rafId !== null) return
-      // A frozen canvas never paints twice; its windows get the frame it holds
-      // only if they were there when it was drawn.
-      if (frozenAt !== null) return
       drawFrame(staticTime)
     },
   }
@@ -694,7 +657,7 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
     gl.enableVertexAttribArray(positionLoc)
     gl.vertexAttribPointer(positionLoc, 2, gl.FLOAT, false, 0, 0)
     ready = true
-    if (reducedMotion && frozenAt === null) canvas.dataset.static = 'true'
+    if (reducedMotion) canvas.dataset.static = 'true'
     resize()
     want()
   }
@@ -711,13 +674,7 @@ export function createPainter(canvas: HTMLCanvasElement, options: PainterOptions
       finishSetup()
     }
   }
-  // A frozen hero frame is measured against the type, so the type's font has
-  // to be in before the one frame is drawn.
-  if (frozenAt !== null && kind === 'hero' && document.fonts?.ready) {
-    document.fonts.ready.then(() => requestAnimationFrame(begin)).catch(begin)
-  } else {
-    begin()
-  }
+  begin()
 
   // WebGL context loss (GPU reset, tab-backgrounding on some drivers): stop
   // and drop to the fallback for the rest of the page's life.

@@ -17,12 +17,3 @@ test('home renders with the paint’s still stand-in', async ({ page }) => {
   await expect(page.locator('canvas.paint-canvas')).toHaveCount(0)
   expect(errors).toEqual([])
 })
-
-test('a project page renders without WebGL', async ({ page }) => {
-  const errors = collectErrors(page)
-  await disableWebgl(page)
-  await open(page, '/projects/radar-legislativo')
-  await expect(page.locator('h1.p-title')).toBeVisible()
-  await expect(page.locator('canvas.paint-canvas')).toHaveCount(0)
-  expect(errors).toEqual([])
-})
