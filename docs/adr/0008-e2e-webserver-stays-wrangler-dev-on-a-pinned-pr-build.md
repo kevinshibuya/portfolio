@@ -1,5 +1,7 @@
 # The e2e web server stays `wrangler dev`, pinned to a pkg.pr.new PR build
 
+The pin no longer holds: since 2026-09-27 the manifest installs a released wrangler, 4.148.0 as of 2026-12-10. The first decision, `wrangler dev` as the test server, still holds.
+
 `npm run preview` is `npm run build && wrangler dev` (`package.json`), and Playwright uses it as its `webServer` (`playwright.config.ts`). From wrangler 4.114.0 onward a keep-alive race inside wrangler's own ProxyWorker hop became fatal, killing the dev server mid-suite: full runs went green for 72 tests and then failed the rest with `ERR_CONNECTION_REFUSED`. The root cause was traced to a ~10 ms window where a pooled connection is reused exactly as the server closes it.
 
 Two things were settled. First, `wrangler dev` stays as the web server — that is the owner's ruling, and swapping to `vite preview` was previously rejected. Second, the fix is the upstream PR's prebuilt package rather than a local patch: `npm i -D https://pkg.pr.new/cloudflare/workers-sdk/wrangler@15252`, which is wrangler 4.124.0 plus fix PR #15252. It landed at `a3f0bfa` and was proven RED to GREEN on a committed reproducer, with the full Playwright suite then running to completion.

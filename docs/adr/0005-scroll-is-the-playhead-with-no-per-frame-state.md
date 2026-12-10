@@ -1,5 +1,7 @@
 # Scroll is the playhead for Selected Work, and no React state drives a frame
 
+Retired by version 4 (ADR 0015): the Selected Work card stack and the scroll channel that drove it are gone.
+
 **Status:** superseded in part by ADR 0010 (2026-09-03): the "pure function of scroll alone" half is relaxed by an ambient time-driven layer; the zero-state rule stands.
 
 The Selected Work stage is scrubbed by scroll rather than played on a clock: "a **pinned, scroll-scrubbed stage** where the top-4 featured projects cycle through an **animated card stack** ... Scroll position IS the playhead — fully reversible, holds mid-morph" (`docs/superpowers/archive/specs/2026-07-22-selected-work-card-stack-design.md`). The component-vault originals were time-driven and were deliberately not reused as-is: "the vault versions are time-driven (AnimatePresence springs / rAF clock) and are NOT copied verbatim".

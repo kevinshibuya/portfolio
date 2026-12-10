@@ -1,5 +1,7 @@
 # The hero text ships a documented WCAG AA exemption
 
+Retired on 2026-12-10: the hero's contrast now passes as measured. PR #55 records 4.74, 4.98 and 4.98 over 28 frames (`docs/contrast.md`).
+
 The hero name, role and dark-context nav render plain cream directly on raw shader paint, with nothing between the text and the paint — "no scrim, no text-shadow halo, no shader-side darkening of any kind" (`src/index.css`). This deliberately fails AA over the brightest paint.
 
 Softer remedies were tried and measured before being rejected: "soft treatments proved unsatisfiable: ~1.8–2.3:1 over worst-case yellow; a worst-pixel 4.5:1 needs a near-opaque halo, rejected aesthetically" (`src/index.css`). The owner ratified the tradeoff on 2026-07-23. The canonical record is the `.hero-zone` comment block in `src/index.css`; `docs/architecture.md#hero` points at it.

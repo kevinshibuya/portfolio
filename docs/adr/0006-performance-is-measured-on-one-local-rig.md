@@ -1,5 +1,7 @@
 # Performance is measured on one local rig, never in CI
 
+Retired on 2026-12-10: the perf rig is gone (#71), and the perf tests that remain run in the browser suite.
+
 The perf harness runs on a single Mac and nowhere else. The design says so as a non-goal: "No CI/cloud perf runs — the rig is local by design (numbers are rig-relative)" and "No real-device mobile measurement rig (mobile-risk changes are flagged in review instead; the rig is this Mac)" (`docs/superpowers/specs/2026-08-16-hero-perf-harness-design.md`).
 
 The reason the rig cannot move is the GPU. The harness runs headed on purpose, "because headless would fall back to SwiftShader and measure software rasterisation". A shader-heavy page measured under software rasterisation is measuring the wrong thing.

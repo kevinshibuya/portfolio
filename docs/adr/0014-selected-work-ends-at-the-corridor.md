@@ -1,5 +1,7 @@
 # Selected Work ends at the corridor; the archive moves to its own page
 
+Retired by version 4 (ADR 0015): the corridor this ADR ended the scene at is gone with the scene.
+
 Supersedes ADR 0012.
 
 Built, the archive wall read as volume without value: 171 cells of type the reader scrolls past, after four cards that each say something. Kevin's ruling, 2026-10-18, over a grilling round: a few selected pieces carry more than a wall of all of them. The scene ends when card four settles (back to `550svh`, the pre-wall length) and act two is deleted, not parked. Under the scene, **More work** lists the five projects the corridor does not carry, in `highlightOrder`, as open `WorkRow` rows, closed by one sentence claiming the editorial volume (250+ interactives for GZH since 2023, the CV's figure) that links to **All work**: the Stream in its visible mode, on its own route, off the homepage. The Numbers section goes in the same pass.

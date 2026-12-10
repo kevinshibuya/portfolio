@@ -1,5 +1,7 @@
 # The card is the object
 
+Retired by version 4 (ADR 0015): the 3D scene and its cards are gone, and Selected work is three frames in the page.
+
 **Status:** accepted (grilling, 2026-09-04). Supersedes the 2026-09-03 spec's Q6 and Q17 and narrows ADR 0010's `frontIndex` clause.
 
 The shipped scene kept a project's name, meta and link as a DOM overlay projected onto the settled card every frame, for crisp text and a native link. The owner rejected it on principle: the information belongs on the card, in the 3D environment, not on an HTML plane recomputed over it. So the **caption** is drawn on the card's body band as a texture rasterised at its on-screen size, the card is one pressable object (R3F pointer events, lift on hover, click navigates), and the only DOM left is the visually-hidden skip-link index of four links, which is the whole keyboard and screen-reader contract. Text-as-texture is normally the wrong call; here it is deliberate, and the legibility rule (caption name ≥ 12 px on screen on every viewport) is what makes it acceptable.

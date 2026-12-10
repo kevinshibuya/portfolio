@@ -11,4 +11,6 @@ Act two's records:
 - `plans/2026-09-08-act-two-wall.md`, pipeline 2: the frieze's packing, masks and hit testing.
 - `plans/2026-09-08-act-two-access.md`, pipeline 3: the stream beside the scene, the nav link and the warm-up probe.
 
-Current truth lives in `CLAUDE.md` (the rules), `docs/architecture.md` (how each surface works) and `docs/adr/` (why).
+Version 4 retired the rest on 2026-11-14 (ADR 0015), and on 2026-12-10 its records moved here: every spec and plan that was still live, the plans' evidence folder, and `architecture.md`, which describes the site before version 4.
+
+Current truth lives in `CLAUDE.md` (the rules), `GLOSSARY.md` (the names), the block comments in `src/index.css` and the doc comment at the top of each component (how the site works), and `docs/adr/` (why).

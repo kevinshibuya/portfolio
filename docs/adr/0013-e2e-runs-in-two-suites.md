@@ -1,5 +1,7 @@
 # The e2e suite runs as a quick suite and a full suite
 
+Retired on 2026-12-10: the browser tests run as one suite, `npm run test:e2e` (#70).
+
 A full e2e run took about 22 minutes of test time on 2026-10-06, before builds: every spec twice (desktop and mobile), `frieze-surface` three times, at `workers: 1`, in five memory-safe chunks that each rebuilt the site and restarted `wrangler dev`. The cost fell on every PR's fix loop, and the timing-sensitive specs failed under machine load while the diff under test shipped byte-identical bytes.
 
 Kevin's ruling, 2026-10-06, over a grilling round:
