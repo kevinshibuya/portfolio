@@ -89,10 +89,6 @@ export default defineConfig({
           ) {
             return "react-core";
           }
-          // Framer Motion — large animation library, separate chunk for caching
-          if (id.includes("node_modules/framer-motion/")) {
-            return "framer-motion";
-          }
           // Router
           if (
             id.includes("node_modules/react-router") ||
@@ -100,13 +96,6 @@ export default defineConfig({
             id.includes("node_modules/@remix-run/")
           ) {
             return "router";
-          }
-          // i18n
-          if (
-            id.includes("node_modules/i18next") ||
-            id.includes("node_modules/react-i18next")
-          ) {
-            return "i18n";
           }
           // Lenis smooth scroll
           if (id.includes("node_modules/lenis/")) {

@@ -37,16 +37,10 @@ a.md
 HANDOFF*.md
 tmp/
 
-# Perf harness per-run reports (baseline.json + decisions.md stay tracked)
-perf/reports/
-
 # Playwright artifacts
 test-results/
 playwright-report/
 tests/e2e/_screens/
-
-# perf harness output (the harness lives on perf/hero-harness)
-perf/reports/
 
 # Superpowers brainstorming session artifacts
 .superpowers/
