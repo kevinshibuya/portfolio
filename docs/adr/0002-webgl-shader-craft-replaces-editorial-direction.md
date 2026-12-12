@@ -1,5 +1,7 @@
 # WebGL shader craft replaced the editorial/press art direction
 
+Superseded by ADR 0015: version 4 replaced this direction with its own design on 2026-11-14.
+
 The portfolio previously pursued an editorial/newsroom look — warm paper tokens, halftone portrait scenes, a goes-to-press wipe. That direction was dropped after the owner rated it 4/10: the `webgl-pivot` design "**Supersedes:** the editorial/press-revamp direction (`design/work-first-press-revamp`, parked unmerged; owner rated it 4/10)" (`docs/superpowers/specs/2026-07-19-webgl-pivot-design.md`).
 
 The replacement is stated plainly: "The editorial/newsroom direction is abandoned. The new target is a modern, designer-grade ("awwwards-grade") portfolio built around advanced WebGL shader craft ... The work leads; biography follows. Done = Kevin rates the shipped page designer-grade". The base mood became dark ink sitewide, with colour carried only by a shader tricolor.

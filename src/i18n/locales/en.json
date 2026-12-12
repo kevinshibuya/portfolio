@@ -7,17 +7,17 @@
     "primary": "primary",
     "home": "kevin shibuya, home",
     "language": "language",
-    "name": "kevin shibuya · software engineer · full-stack"
+    "name": "kevin shibuya · software engineer · ai & full-stack"
   },
   "hero": {
     "name1": "kevin",
     "name2": "shibuya.",
-    "role": "software engineer · full-stack"
+    "role": "software engineer · ai & full-stack"
   },
   "about": {
     "statement": "I design, architect and build products, systems, or whatever your heart desires, end to end.",
-    "fact": "years shipping for product teams in Brazil, Australia and the United States. From 2023 to 2026, interactive journalism at Grupo RBS.",
-    "stack": "React, TypeScript, Next.js, Node, NestJS, .NET, PostgreSQL",
+    "fact": "years shipping for product teams in Brazil, Australia and the United States. Since October 2026, AI engineer at Nathlabs. From 2023 to 2026, interactive journalism at Grupo RBS.",
+    "stack": "TypeScript, React, Next.js, Node, NestJS, Python, Go, PostgreSQL, AWS",
     "place": "Porto Alegre, Brazil. English and Portuguese.",
     "portraitAlt": "Portrait of Kevin Shibuya"
   },
