@@ -13,8 +13,8 @@ const html = readFileSync(resolve(__dirname, '../../../index.html'), 'utf8')
 
 describe('i18n hero role', () => {
   it('is the canonical title verbatim in each locale', () => {
-    expect(en.hero.role).toBe('software engineer · full-stack')
-    expect(pt.hero.role).toBe('engenheiro de software · full-stack')
+    expect(en.hero.role).toBe('software engineer · ai & full-stack')
+    expect(pt.hero.role).toBe('engenheiro de software · ia & full-stack')
   })
 
   it('is lowercase editorial copy in both locales', () => {
