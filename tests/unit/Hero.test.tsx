@@ -39,7 +39,7 @@ describe('Hero', () => {
     expect(name.textContent).toContain('kevin')
     expect(name.textContent).toContain('shibuya.')
 
-    expect(screen.getByText('software engineer · full-stack')).toHaveClass('hero-role')
+    expect(screen.getByText('software engineer · ai & full-stack')).toHaveClass('hero-role')
   })
 
   it('marks the entrance settled at once under reduced motion', () => {
